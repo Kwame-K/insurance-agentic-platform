@@ -67,7 +67,7 @@ services:
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-120b}
       GROQ_MAX_RETRIES: ${GROQ_MAX_RETRIES:-3}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.7-flash}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.8-flash}
       DATABASE_URL: postgresql://extractor_app:${EXTRACTOR_DB_PASSWORD}@postgres:5432/extractor
       DATABASE_AUTO_MIGRATE: "true"
     ports:
