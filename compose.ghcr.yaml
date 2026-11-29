@@ -1,0 +1,25 @@
+services:
+  data-analyst-agent:
+    image: ghcr.io/kwame-k/insurance-data-analyst-agent:${IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+  submission-extractor:
+    image: ghcr.io/kwame-k/insurance-submission-extractor:${IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+  knowledge-agent:
+    image: ghcr.io/kwame-k/insurance-rag-assistant:${IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+  underwriting-agent:
+    image: ghcr.io/kwame-k/underwriting-agent:${IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+  email-intake:
+    image: ghcr.io/kwame-k/insurance-email-intake:${IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
+  underwriting-ui:
+    image: ghcr.io/kwame-k/insurance-underwriting-ui:${IMAGE_TAG:-latest}
+    build: !reset null
+    pull_policy: always
