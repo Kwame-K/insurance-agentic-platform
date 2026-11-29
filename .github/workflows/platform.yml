@@ -1,0 +1,62 @@
+name: Platform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose files
+        run: |
+          cp .env.example .env
+          for v in POSTGRES_SUPERUSER_PASSWORD EXTRACTOR_DB_PASSWORD UNDERWRITING_DB_PASSWORD KNOWLEDGE_DB_PASSWORD ANALYST_DB_PASSWORD; do
+            sed -i "s|^$v=.*|$v=ci-placeholder|" .env
+          done
+          docker compose -f compose.yaml config -q
+          docker compose -f compose.yaml -f compose.demo.yaml config -q
+
+  images:
+    needs: compose-config
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dir: insurance-data-analyst-agent, image: insurance-data-analyst-agent }
+          - { dir: insurance-submission-extractor, image: insurance-submission-extractor }
+          - { dir: insurance-rag-assistant, image: insurance-rag-assistant }
+          - { dir: underwriting-agent, image: underwriting-agent }
+          - { dir: insurance-email-intake, image: insurance-email-intake }
+          - { dir: insurance-underwriting-ui, image: insurance-underwriting-ui }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out locked repos
+        run: ./scripts/checkout-repos.sh
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push'
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: owner
+        run: echo "name=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/build-push-action@v6
+        with:
+          context: ../${{ matrix.dir }}
+          push: ${{ github.event_name == 'push' }}
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.name }}/${{ matrix.image }}:${{ github.sha }}
+            ghcr.io/${{ steps.owner.outputs.name }}/${{ matrix.image }}:latest
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
